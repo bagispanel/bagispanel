@@ -264,7 +264,7 @@ CREATE TABLE IF NOT EXISTS kn_sayac(k TEXT PRIMARY KEY, n INTEGER NOT NULL);`);
     });
   }
   ctx.bagisOlustur = bagisOlustur;
-  R('POST', '/api/bagislar', 'alin', 'e', async (c) => { const isle = cift(c); const r = bagisOlustur(c.body, c.user, 'Manuel (CRM)', '', c.req); isle(); return [201, r]; });
+  R('POST', '/api/bagislar', 'alin', 'e', async (c) => { const isle = cift(c); const r = bagisOlustur(c.body, c.user, 'Manuel (CRM)', '', c.req); isle(); if (c.body.riza && c.body.riza.link && ctx.kvkkGonder) { try { const bid = db.prepare('SELECT bagisci_id FROM bagislar WHERE id=?').get(r.id).bagisci_id; ctx.kvkkGonder(bid, c.user, 'sms', true); } catch { /* telefon geçersiz vb.: bağış etkilenmez */ } } return [201, r]; });
   R('GET', '/api/bagislar', 'rapor|bekleyen', 'g', async (c) => {
     const p = new URL(c.req.url, 'http://x').searchParams, W = [], A_ = [], f = (k) => { const v = p.get(k); return v && v !== 'Tümü' ? v : null; };
     if (f('kat')) { W.push('t.kat=?'); A_.push(f('kat')); } if (f('tur')) { W.push('g.tur_id=?'); A_.push(+f('tur')); }

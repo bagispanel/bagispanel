@@ -745,6 +745,15 @@ server.listen(0, async () => {
     const pr = (await admin('GET', '/api/bagiscilar/' + kisi.id)).j.bagisci; assert.ok(pr.riza_tarih); assert.equal(pr.aydinlatma_surum, 0); assert.equal(JSON.parse(pr.izin).sms, 'izinli');
     assert.equal((await bag({ ...ilk, tutar: 10 })).s, 201, 'rıza kaydı olan bağışçı yeniden onay istemez');
     const ar = await admin('GET', '/api/bagiscilar/ara?kod=%2B90&tel=5416000001'); assert.ok(ar.j.riza_tarih);
+    // aydınlatma bağlantısı: gönder, aç, izin ver
+    { const g = await admin('POST', '/api/kvkk/gonder/' + kisi.id, { kanal: 'sms' }); assert.equal(g.s, 200, JSON.stringify(g.j));
+      const pk = (await admin('GET', '/api/bagiscilar/' + kisi.id)).j.bagisci; assert.ok(pk.kvkk_gonder); assert.equal(pk.kvkk_kanal, 'SMS'); assert.equal(pk.kvkk_token, undefined, 'token API\'de görünmez');
+      const sm = (await admin('GET', '/api/sms?q=aydınlatma&limit=50')).j; const ml = JSON.stringify(sm); const tk = (ml.match(/aydinlatma\.html\?t=([0-9a-f]{24})/) || [])[1]; assert.ok(tk, 'SMS içinde link');
+      const o = await fetch(base + '/api/kvkk/aydinlatma/' + tk); assert.equal(o.status, 200); const oj = await o.json(); assert.ok(oj.ozet && oj.metin);
+      assert.equal((await fetch(base + '/api/kvkk/aydinlatma/' + '0'.repeat(24))).status, 404);
+      const iz = await fetch(base + '/api/kvkk/aydinlatma/' + tk + '/izin', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-BP': '1' }, body: JSON.stringify({ izin: false }) }); assert.equal(iz.status, 200);
+      const p2 = (await admin('GET', '/api/bagiscilar/' + kisi.id)).j.bagisci; assert.ok(p2.kvkk_acilis); assert.equal(JSON.parse(p2.izin).sms, 'ret');
+      const tp = await admin('POST', '/api/kvkk/toplu-gonder', {}); assert.equal(tp.s, 200); assert.equal(tp.j.onizleme, true); }
     // aydınlatma metni sürümlenir; herkese açık
     const pub = await fetch(base + '/api/kvkk/aydinlatma'); assert.equal(pub.status, 200); assert.ok((await pub.json()).metin.includes('KVKK'));
     assert.equal((await admin('PUT', '/api/kvkk/aydinlatma', { metin: 'kısa' })).s, 400);

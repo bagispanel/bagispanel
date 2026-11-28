@@ -371,3 +371,9 @@ Yöntem: temiz veritabanında "gerçek dernek" senaryosu (kurum, şube, 4 kullan
 
 ## Temiz kurulum (23 Kas)
 Yeni (boş) veri klasöründe sistem **tür/alt kategori olmadan** açılır: yalnızca ana kategoriler (Genel bağış, Kurban, Su kuyusu; modüllerin kendi açtığı Kalıcı Eser ve Sponsorluk). Fitre/Vacip/kuyu türlerini kurum kendi ekler (Kurum Yönetimi → Bağış Türleri). Sponsorluk türleri ilk sponsorlukta kendiliğinden açılır. Örnek türler yalnızca DEMO=1 ve testlerde (TUR_SEED=1) gelir.
+
+## Aydınlatma bağlantısı (uygulandı)
+- /aydinlatma.html: üstte 4-5 satır "Kısaca" özeti (KVKK > Metin sekmesinden düzenlenir, boşsa kurum bilgisinden otomatik), tam metin açılır bölümde.
+- Kişiye özel link `?t=<24 hex>`: açılması "iletildi" kaydıdır (riza_tarih, kaynak "Bağlantı açıldı"); zorunlu onay kutusu yok, sadece isteğe bağlı iletişim izni kutusu.
+- Gönderim: Bağış Al'da aydınlatma kutusu işaretliyse "SMS ile de gönder" (varsayılan açık); bağışçı profili KVKK kartında SMS/WhatsApp düğmeleri + gönderildi/açıldı durumu; KVKK sayfasında "gönderilmemiş" sayacı + toplu gönder.
+- Token API yanıtlarında gizlenir (server.js send). Test: test.js "aydınlatma bağlantısı".

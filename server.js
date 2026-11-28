@@ -5,7 +5,7 @@ const A = require('./auth');
 const PORT = +process.env.PORT || 3000, PUB = path.join(__dirname, 'public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 
-const send = (res, code, obj, h = {}) => { const b = JSON.stringify(obj); res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...h }); res.end(b); };
+const send = (res, code, obj, h = {}) => { const b = JSON.stringify(obj, (k, v) => k === 'kvkk_token' ? undefined : v); res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...h }); res.end(b); };
 const fail = (res, code, msg) => send(res, code, { hata: msg });
 const cookies = (req) => Object.fromEntries((req.headers.cookie || '').split(';').map(c => c.trim().split('=')).filter(x => x[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]));
 const readBody = (req) => new Promise((ok, no) => { let b = ''; req.on('data', c => { b += c; if (b.length > 2.5e6) { no(new Error('big')); req.destroy(); } }); req.on('end', () => { req.rawBody = b; try { ok(b ? JSON.parse(b) : {}); } catch (e) { no(new Error('json')); } }); });
