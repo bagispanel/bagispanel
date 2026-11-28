@@ -377,3 +377,7 @@ Yeni (boş) veri klasöründe sistem **tür/alt kategori olmadan** açılır: ya
 - Kişiye özel link `?t=<24 hex>`: açılması "iletildi" kaydıdır (riza_tarih, kaynak "Bağlantı açıldı"); zorunlu onay kutusu yok, sadece isteğe bağlı iletişim izni kutusu.
 - Gönderim: Bağış Al'da aydınlatma kutusu işaretliyse "SMS ile de gönder" (varsayılan açık); bağışçı profili KVKK kartında SMS/WhatsApp düğmeleri + gönderildi/açıldı durumu; KVKK sayfasında "gönderilmemiş" sayacı + toplu gönder.
 - Token API yanıtlarında gizlenir (server.js send). Test: test.js "aydınlatma bağlantısı".
+
+## Kontrast taraması + zil (28 Kas)
+- 46 sayfa × açık/koyu tema otomatik WCAG taraması: kalan tek bulgu dekoratif lejant karesi. Düzeltilenler: .tag rengi, sert kodlu kırmızı/turuncu (var(--er)/var(--wa)), analiz başlıkları (renk artık kare işaret), koyu temada --er, açık temada --ok/--wa.
+- Bildirim zili masaüstünde sağ altta sabit (eskiden sol altta kenar çubuğunu örtüyordu), telefonda sağ üstte.
