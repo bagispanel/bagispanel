@@ -137,6 +137,15 @@ server.listen(0, async () => {
     assert.equal((await admin('POST', '/api/org/islem', { a: 'g', ids: [u.id] })).s, 200);
     assert.ok((await admin('GET', '/api/sms?limit=5000')).j.filter(x => x.sablon === 'video').length >= 7);
   });
+  await t('kurban: SMS göndermeden işaretle ve videoyu gönderildi say', async () => {
+    const sayi = async () => (await admin('GET', '/api/sms?limit=5000')).j.length, u = (await admin('GET', '/api/org/kurban?q=Bekleyen K')).j.liste[0];
+    await admin('POST', '/api/org/islem', { a: 'c', ids: [u.id], ulke: 'Çad', partner: 'Test Dernek' }); const s0 = await sayi();
+    assert.equal((await admin('POST', '/api/org/islem', { a: 'k', ids: [u.id], sms: false })).s, 200);
+    await admin('POST', '/api/org/islem', { a: 'v', ids: [u.id], video: 'sessiz.mp4' });
+    const g = await admin('POST', '/api/org/islem', { a: 'g', ids: [u.id], sms: false }); assert.equal(g.s, 200); assert.ok(/SMS gönderilmedi/.test(g.j.msg));
+    assert.equal(await sayi(), s0, 'hiç SMS kuyruğa alınmadı');
+    const d = (await admin('GET', '/api/org/kurban?q=Bekleyen K')).j.liste[0]; assert.equal(d.adim, 4); assert.ok(d.paylar.every(p => p.vs));
+  });
   await t('iptal: kesilmiş kurbanın bağışı iptal edilemez, bekleyen iptal olur', async () => {
     const v = await turId('Vacip · hisseli'), b = (await admin('GET', '/api/bagislar')).j.liste.find(x => x.tur_id === v && x.ad === 'K0');
     assert.equal((await admin('POST', `/api/bagislar/${b.id}/iptal`, { sebep: 'Hatalı giriş' })).s, 409);

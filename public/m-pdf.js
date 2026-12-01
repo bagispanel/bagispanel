@@ -19,7 +19,7 @@ let UF={};const flag=(ad,h)=>{const u=UF[fk(ad)];if(u)return `<img src="${u}" al
 const pEsc=esc,pToday=()=>new Date().toLocaleDateString('tr-TR');
 const fit=(txt,max,min,st,ex)=>`<div class="fit" data-max="${max}" data-min="${min}" style="${st||''}"><span style="${ex||''}">${pEsc(txt)}</span></div>`;
 const hd=(dn,ulke,sub,h,title)=>{h=h||11;const fh=h*1.35,lg=(typeof KRM!='undefined'&&KRM&&KRM.logo)||'',lh=h*1.9,tl=title?fit(title,h*1.15*3.78*.82,10,'height:'+h*1.15+'mm;justify-content:center;text-align:center;letter-spacing:.04em;margin-top:1.5mm','text-align:center'):'';
- return `<div class="hd h3"><div class="hc l">${flag('Türkiye',fh)}<small>TÜRKİYE</small></div><div class="hc m">${lg?`<img src="${lg}" alt="" style="height:${lh}mm;max-width:${lh*2.2}mm;object-fit:contain">`:''}<b style="font-size:${lg?h*.42:h*.62}mm">${pEsc(dn)}</b></div><div class="hc r">${ulke?`${flag(ulke,fh)}<small>${pEsc(String(ulke).toLocaleUpperCase('tr-TR'))}</small>`:''}</div></div>${tl}${sub?`<div class="hsub">${pEsc(sub)}</div>`:''}`};
+ return `<div class="hd h3"><div class="hc l">${flag('Türkiye',fh)}<small>TÜRKİYE</small></div><div class="hc m">${lg?`<img src="${lg}" alt="" style="height:${lh}mm;max-width:${lh*2.2}mm;object-fit:contain">`:''}${lg&&KRM.logo_ad?'':`<b style="font-size:${lg?h*.42:h*.62}mm">${pEsc(dn)}</b>`}</div><div class="hc r">${ulke?`${flag(ulke,fh)}<small>${pEsc(String(ulke).toLocaleUpperCase('tr-TR'))}</small>`:''}</div></div>${tl}${sub?`<div class="hsub">${pEsc(sub)}</div>`:''}`};
 const sheet=(cls,inner,st)=>`<div class="sheet ${cls}" style="${st||''}">${inner}</div>`;
 const tU=u=>String(u.tur||'').toLocaleUpperCase('tr-TR'),sub=u=>[u.kod&&((u.cap>1?'Grup No: ':'Kurban No: ')+u.kod),pToday()].filter(Boolean).join(' · ');
 

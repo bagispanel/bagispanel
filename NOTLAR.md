@@ -381,3 +381,10 @@ Yeni (boş) veri klasöründe sistem **tür/alt kategori olmadan** açılır: ya
 ## Kontrast taraması + zil (28 Kas)
 - 46 sayfa × açık/koyu tema otomatik WCAG taraması: kalan tek bulgu dekoratif lejant karesi. Düzeltilenler: .tag rengi, sert kodlu kırmızı/turuncu (var(--er)/var(--wa)), analiz başlıkları (renk artık kare işaret), koyu temada --er, açık temada --ok/--wa.
 - Bildirim zili masaüstünde sağ altta sabit (eskiden sol altta kenar çubuğunu örtüyordu), telefonda sağ üstte.
+
+## 1 Aralık: önizleme, profil bağlantısı, logo, video akışı
+- ONY() (app.js): gönderim öncesi mesaj önizleme penceresi. Sponsor (belge, hatırlatma, bağlantı, toplu hatırlatma) ve KVKK aydınlatma SMS'inde kullanılıyor. Sunucu `onizle:1` ile göndermeden metni döner.
+- Sponsor tablolarında bağışçı adı → profil (data-a=bprof).
+- Kurum Bilgileri: "Logomda kurum adı yazıyor" → PDF başlığı, makbuz, aydınlatma sayfasında ad ikinci kez yazılmaz (kurumb.logo_ad).
+- Organizasyon: "SMS göndermeden işaretle" (kesildi/açıldı/dağıtıldı) ve "SMS göndermeden gönderildi say" (video) → body sms:false. Kayıt ayrıntısında tek tek video yükleme (kdvid). Pay no ön eki: kurban KS-, kuyu KH-, videolu bağış VS- (eski kayıtlar KS- kalır; toplu eşleştirme üçünü de tanır).
+- Kuyu: PDF listesi yok, tabela; kuyu için toplu eşleştirme yerine tek tek yükleme öneriliyor (toplu hâlâ çalışır).

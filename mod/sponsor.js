@@ -98,6 +98,7 @@ module.exports = function (ctx) {
     const s = db.prepare('SELECT * FROM sp_sponsorluk WHERE id=?').get(+c.m[1]); if (!s) throw new Err(404, 'Sponsorluk bulunamadı.');
     const b = db.prepare('SELECT ad,tel FROM bagiscilar WHERE id=?').get(s.bagisci_id), o = ogr(s.ogrenci_id), v = { ad: b.ad, ogrenci: o.ad, link: baseUrl(c.req) + '/sertifika/' + s.token + '?k=belge' };
     if (String(b.tel || '').replace(/\D/g, '').length < 7) throw new Err(409, 'Sponsorun geçerli telefonu yok.');
+    if ((c.body || {}).onizle) return [200, { mesaj: ctx.smsMetin('spbelge', v), tel: b.tel, ad: b.ad }];
     if ((c.body || {}).k === 'wa') return [200, ctx.wa('spbelge', v, b.ad, c.user.kadi, b.tel)];
     ctx.sms('spbelge', v, b.ad, c.user.kadi, b.tel); return [200, { ok: 1 }];
   });
@@ -160,14 +161,16 @@ module.exports = function (ctx) {
   function topluHatirlat(esik, tekrar, req, user) { let n = 0; const lim = new Date(Date.now() - tekrar * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); db.prepare("SELECT * FROM sp_sponsorluk WHERE durum='Aktif'").all().forEach(s => { if (s.son_hatirlatma && s.son_hatirlatma > lim) return; if (hesap(s).gecikme_ay >= esik && hatirlat(s, req, user)) n++; }); return n; }
   R('GET', '/api/sp/ayar', 'sprap', 'g', async () => [200, ayar()]);
   R('PUT', '/api/sp/ayar', 'sprap', 'd', async (c) => { const b = c.body || {}, a = { oto: !!b.oto, esik: Math.max(1, Math.min(12, Math.round(+b.esik || 2))), tekrar: Math.max(7, Math.min(180, Math.round(+b.tekrar || 30))) }; ctx.h.setA('sp_ayar', a); return [200, a]; });
-  R('POST', '/api/sp/hatirlat-toplu', 'sprap', 'd', async (c) => { const a = ayar(), esik = Math.max(1, Math.round(+(c.body || {}).esik || a.esik)); return [200, { gonderilen: topluHatirlat(esik, 1, c.req, c.user.kadi) }]; });
+  R('POST', '/api/sp/hatirlat-toplu', 'sprap', 'd', async (c) => { const a = ayar(), esik = Math.max(1, Math.round(+(c.body || {}).esik || a.esik));
+    if ((c.body || {}).onizle) { const L = db.prepare("SELECT * FROM sp_sponsorluk WHERE durum='Aktif'").all().filter(s => hesap(s).gecikme_ay >= esik && !(s.son_hatirlatma && s.son_hatirlatma >= today())); const ilk = L[0]; return [200, { adet: L.length, ...(ilk ? bildir('sphatirla', ilk, c.req, null, { ay: hesap(ilk).gecikme_ay, tutar: Math.round(hesap(ilk).fark) + ' ' + ilk.para }, true) : {}) }]; }
+    return [200, { gonderilen: topluHatirlat(esik, 1, c.req, c.user.kadi) }]; });
   setInterval(() => { try { const a = ayar(); if (a.oto) topluHatirlat(a.esik, a.tekrar, { headers: { host: 'localhost' } }, 'sistem'); } catch (e) { console.error('sponsor otomatik hatırlatma', e.message); } }, 36e5).unref();
   // ---- takip ve raporlar
   R('GET', '/api/sp/rapor', 'sprap', 'g', async () => {
     const S = db.prepare("SELECT * FROM sp_sponsorluk WHERE durum='Aktif'").all().map(sRow), O = db.prepare('SELECT * FROM sp_ogrenci').all().map(oRow), ay = today().slice(0, 7), yil = today().slice(0, 4);
     const tah = (pre) => db.prepare('SELECT para, SUM(tutar) t FROM sp_odeme o JOIN sp_sponsorluk s ON s.id=o.sponsorluk_id WHERE substr(o.tarih,1,?)=? GROUP BY para').all(pre.length, pre);
     const grp = (L, f) => { const m = {}; L.forEach(x => { const k = f(x) || '—'; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n); };
-    const ozet = (x) => ({ id: x.id, sponsor: x.sponsor, tel: x.tel, ogrenci: x.ogrenci, ulke: x.ulke, yer: x.yer, aylik: x.aylik, para: x.para, tip: x.tip, gecikme_ay: x.gecikme_ay, fark: x.fark, odenen: x.odenen, toplam: x.toplam, son_odeme: x.son_odeme, son_hatirlatma: x.son_hatirlatma, bitis: x.bitis, kalan_gun: x.kalan_gun, yuzde: x.yuzde });
+    const ozet = (x) => ({ id: x.id, bagisci_id: x.bagisci_id, sponsor: x.sponsor, tel: x.tel, ogrenci: x.ogrenci, ulke: x.ulke, yer: x.yer, aylik: x.aylik, para: x.para, tip: x.tip, gecikme_ay: x.gecikme_ay, fark: x.fark, odenen: x.odenen, toplam: x.toplam, son_odeme: x.son_odeme, son_hatirlatma: x.son_hatirlatma, bitis: x.bitis, kalan_gun: x.kalan_gun, yuzde: x.yuzde });
     const okulRapor = db.prepare("SELECT COALESCE(okul_tur,'-') tur, COALESCE(okul_ad,'(belirtilmemiş)') ad, COUNT(*) n, SUM(yetim) yetim, SUM(hafiz) hafiz FROM sp_ogrenci WHERE durum='Aktif' GROUP BY okul_tur, okul_ad ORDER BY n DESC").all();
     return [200, { okul: okulRapor, kpi: { aktif: S.length, ogrenci: O.filter(x => x.durum === 'Aktif').length, bekleyen: O.filter(x => !x.sponsorlu && x.durum === 'Aktif').length, gecikmis: S.filter(x => x.gecikme_ay >= 1).length, tamamlayan: O.filter(x => x.durum === 'Tamamladı').length },
       bu_ay: tah(ay), bu_yil: tah(yil), aylik_beklenen: S.reduce((m, x) => { m[x.para] = (m[x.para] || 0) + (x.tip === 'Aylık' ? x.aylik : 0); return m; }, {}),

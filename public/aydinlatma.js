@@ -3,7 +3,7 @@
  const t=(new URLSearchParams(location.search).get('t')||'').toLowerCase(),tok=/^[0-9a-f]{24}$/.test(t)?t:'';
  let j;try{const r=await fetch(tok?'/api/kvkk/aydinlatma/'+tok:'/api/kvkk/aydinlatma');if(!r.ok)throw 0;j=await r.json()}catch(x){R.innerHTML='<div class="c"><p>'+(tok?'Bu bağlantı geçersiz ya da süresi dolmuş.':'Metin şu an gösterilemiyor.')+'</p></div>';return}
  if(/^#[0-9a-f]{6}$/i.test(j.renk))document.documentElement.style.setProperty('--co',j.renk);document.title='Aydınlatma Metni'+(j.kurum?' — '+j.kurum:'');
- const bas=(j.logo||j.kurum)?`<div class="kh">${j.logo&&/^data:image\/(png|jpeg|webp);base64,/.test(j.logo)?`<span class="kc"><img src="${j.logo}" alt=""></span>`:''}<b>${e(j.kurum)}</b></div>`:'';
+ const bas=(j.logo||j.kurum)?`<div class="kh">${j.logo&&/^data:image\/(png|jpeg|webp);base64,/.test(j.logo)?`<span class="kc"><img src="${j.logo}" alt=""></span>`:''}${j.logo&&j.logo_ad?'':`<b>${e(j.kurum)}</b>`}</div>`:'';
  const sat=String(j.metin||'').split('\n').map(s=>s.trim()),out=[];let first=true,bas1='';for(const s of sat){if(!s)continue;if(first){bas1=s;first=false}else if(/^\d+\.\s/.test(s)&&s.length<60)out.push(`<h2>${e(s)}</h2>`);else out.push(`<p>${e(s)}</p>`)}
  const oz=String(j.ozet||'').split('\n').map(s=>s.trim().replace(/^[•\-]\s*/,'')).filter(Boolean);
  const ozet=oz.length?`<div class="c" style="margin-bottom:14px">${tok&&j.ad?`<p style="margin:0 0 6px">Sayın <b>${e(j.ad)}</b>,</p>`:''}<h1>Kısaca</h1><ul style="margin:8px 0 0;padding-left:20px">${oz.map(x=>`<li style="margin:6px 0">${e(x)}</li>`).join('')}</ul></div>`:'';
