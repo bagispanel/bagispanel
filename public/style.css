@@ -30,10 +30,10 @@ input:focus,select:focus{outline:2px solid var(--pri);border-color:var(--pri)}
 input[readonly]{opacity:.75}
 .row{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:14px}
 .chk{flex-direction:row;align-items:center;gap:10px}.chk input{width:20px;height:20px}
-.btn{font-weight:800;font-size:15px;font-family:inherit;background:var(--pri);color:var(--pk);border:0;border-radius:10px;padding:12px 20px;cursor:pointer}
+.btn{font-weight:700;font-size:15px;font-family:inherit;background:var(--pri);color:var(--pk);border:0;border-radius:10px;padding:12px 20px;cursor:pointer}
 .btn.l{background:none;color:var(--pri);border:1.5px solid var(--pri)}
 .btn:focus-visible{outline:2px solid var(--co);outline-offset:2px}
-.note{font-size:13px;color:var(--mu);margin:-6px 0 14px}
+.note{font-size:13.5px;line-height:1.5;color:var(--mu);margin:4px 0 14px}
 .tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700;background:var(--ln);color:var(--ink)}
 .tag.Onaylı{color:var(--ok)}.tag.Bekleyen{color:var(--wa)}.tag.İptal{color:var(--er)}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}
@@ -189,3 +189,8 @@ input[type=file]{padding:6px;background:var(--sf);color:var(--mu);font-size:14px
 .zor{outline:2px solid var(--er);outline-offset:3px;border-radius:14px;animation:zsal .55s ease-in-out}
 @media(prefers-reduced-motion:reduce){.zor{animation:none}}
 .zof{opacity:.55;cursor:not-allowed}
+
+/* işlem çubukları: ayrı satırlar, eşit yükseklik, okunur açıklama listesi */
+.vact{display:flex;flex-direction:column;gap:12px}.vr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.vr>b{flex:0 0 112px;font-size:14px}.vr input{width:auto;flex:1 1 220px;max-width:360px}.vr .btn{white-space:nowrap}.vr .note{margin:0}
+.vn{margin:14px 0 0;padding-left:20px;color:var(--mu);font-size:13.5px;line-height:1.6;max-width:78ch}.vn li{margin:3px 0}
+@media(max-width:640px){.vr>b{flex-basis:100%}.vr input{max-width:none}}
